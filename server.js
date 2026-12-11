@@ -16,8 +16,8 @@ function add(n,sv,at){if(!n||S.q.length>300)return null;const c={t:S.next++,n,sv
 http.createServer(async(req,res)=>{
   roll();const u=req.url.split('?')[0];
   if(req.method==='GET'){
-    if(u==='/')return send(res,200,fs.readFileSync(path.join(__dirname,'index.html')),'text/html; charset=utf-8');
-    if(u==='/staff')return send(res,200,fs.readFileSync(path.join(__dirname,'staff.html')),'text/html; charset=utf-8');
+    if(u==='/')return send(res,200,fs.readFileSync(path.join(__dirname,'index.html'), 'utf8'),'text/html; charset=utf-8');
+    if(u==='/staff')return send(res,200,fs.readFileSync(path.join(__dirname,'staff.html'), 'utf8'),'text/html; charset=utf-8');
     if(u==='/api/state')return send(res,200,pub());
     return send(res,404,{error:'nahi mila'});
   }
