@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ur"><head><meta charset="utf-8"><title>Staff</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#1f1b16;--mu:#7a7167;--ac:#b5472f;--ok:#2e7d4f;--bd:#e6dfd5}
+@media(prefers-color-scheme:dark){:root{--bg:#17140f;--card:#221e18;--tx:#f3ede4;--mu:#a69c8e;--ac:#e0765d;--ok:#5cbf86;--bd:#38322a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}h1{font-size:22px}h2{font-size:15px;color:var(--mu);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:14px}.tok{font-size:20px;font-weight:700;color:var(--ac)}
+input,select,button{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}input{flex:1;min-width:0}
+button{background:var(--ac);color:#fff;border:0}button.g{background:var(--bd);color:var(--tx)}#qr svg{width:180px;height:180px}
+</style></head><body><main id="a"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+let pin='',S=null,Q=[],msg='';try{pin=sessionStorage.getItem('pin')||''}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(o){try{const r=await fetch('/api/staff',{method:'POST',body:JSON.stringify({pin,...o})});const d=await r.json();
+ if(r.status===401){pin='';msg='Ghalat PIN';S=null;return draw()}S=d;Q=d.full;msg='';draw()}catch(e){msg='Net nahi hai'}}
+function login(){pin=document.getElementById('p').value;try{sessionStorage.setItem('pin',pin)}catch(e){}call({op:'ping'})}
+function add(){const n=document.getElementById('n').value.trim();if(n)call({op:'add',n,sv:document.getElementById('s').value,at:document.getElementById('t').value})}
+const svOpts=()=>'<select id="s" style="flex:1;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"><option value="">Service</option>'+S.services.map(x=>'<option value="'+x[0]+'">'+x[0]+' - Rs '+x[1]+'</option>').join('')+'</select>';
+function draw(){const el=document.getElementById('a');
+ if(!S){el.innerHTML='<h1>Staff login</h1><div class="row"><input id="p" type="password" inputmode="numeric" placeholder="PIN"><button onclick="login()">Dakhil</button></div><div class="mu">'+esc(msg)+'</div>';return}
+ if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
+ const w=Q.filter(c=>c.st==='wait').sort((a,b)=>a.t-b.t),sv=Q.filter(c=>c.st==='serve'),fr=S.chairs.filter(c=>!c.tok);
+ let h='<h1>✂️ Staff · '+esc(S.salon)+'</h1><h2>Naya customer</h2><div class="card"><div class="row"><input id="n" placeholder="Naam">'+svOpts()+'</div><div class="row" style="margin-top:8px"><input id="t" type="time"><button onclick="add()">Token do</button></div></div>';
+ h+='<h2>Intezar mein ('+w.length+')</h2>'+(w.map(c=>'<div class="card row"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+'<div class="mu">'+esc(c.sv||'')+(c.at?' · '+esc(c.at):'')+'</div></div><select onchange="this.value&&call({op:\'assign\',t:'+c.t+',chair:this.value})"><option value="">Chair</option>'+fr.map(x=>'<option>'+x.id+'</option>').join('')+'</select><button class="g" onclick="call({op:\'remove\',t:'+c.t+'})">✕</button></div>').join('')||'<div class="card mu">Koi nahi</div>');
+ h+='<h2>Chal rahe</h2>'+(sv.map(c=>{const ch=S.chairs.find(x=>x.tok===c.t);return '<div class="card row"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+'<div class="mu">Chair '+(ch?ch.id:'')+'</div></div><button onclick="call({op:\'done\',t:'+c.t+'})">Khatam</button></div>'}).join('')||'<div class="card mu">Koi nahi</div>');
+ h+='<h2>Settings</h2><div class="card"><div class="row"><input id="sn" value="'+esc(S.salon)+'"><button class="g" onclick="call({op:\'rename\',name:document.getElementById(\'sn\').value})">Naam</button></div><div class="row" style="margin-top:8px"><span class="sp">Chairs: '+S.chairs.length+'</span><button class="g" onclick="call({op:\'chairs\',n:'+(S.chairs.length-1)+'})">−</button><button class="g" onclick="call({op:\'chairs\',n:'+(S.chairs.length+1)+'})">+</button></div></div>';
+ h+='<h2>Customer QR code</h2><div class="card"><div id="qr"></div><div class="mu">Isay print karke dukaan mein lagayein.</div></div>';
+ el.innerHTML=h;try{const q=qrcode(0,'M');q.addData(location.origin+'/');q.make();document.getElementById('qr').innerHTML=q.createSvgTag(4)}catch(e){document.getElementById('qr').textContent=location.origin}}
+if(pin)call({op:'ping'});else draw();setInterval(()=>{if(pin)call({op:'ping'})},5000);
+</script></body></html>

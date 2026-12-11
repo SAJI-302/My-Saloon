@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ur"><head><meta charset="utf-8"><title>Saloon Token</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#fff7fb;--card:#fff;--tx:#2a1636;--mu:#8a7597;--bd:#f0e0f5}
+@media(prefers-color-scheme:dark){:root{--bg:#150c1f;--card:#22132f;--tx:#f8ecff;--mu:#b7a2c6;--bd:#3a2450}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,sans-serif;overflow-x:hidden}
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 34px) 16px 64px;background:linear-gradient(120deg,#ff2d87,#ff8a00,#8a2be2,#00c2d1,#ff2d87);background-size:300% 300%;animation:grad 9s ease infinite}
+.hero h1{margin:6px 0;font-size:32px;letter-spacing:.5px;text-shadow:0 3px 14px rgba(0,0,0,.25);animation:glow 3s ease-in-out infinite}
+.hero p{margin:0;opacity:.95}.logo{font-size:46px;display:inline-block;animation:swing 2.4s ease-in-out infinite}
+.fl{position:absolute;font-size:26px;opacity:.55;animation:float 7s linear infinite;bottom:-40px}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:34px;width:100%}
+main{max-width:540px;margin:-30px auto 0;padding:0 14px 40px;position:relative}
+h2{font-size:16px;margin:22px 4px 8px;background:linear-gradient(90deg,#ff2d87,#8a2be2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 6px 20px rgba(138,43,226,.08)}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{border-radius:16px;color:#fff;padding:12px 6px;text-align:center;font-size:12px;box-shadow:0 8px 18px rgba(0,0,0,.12)}.st b{display:block;font-size:26px}
+.s1{background:linear-gradient(135deg,#11c76f,#00b3a4)}.s2{background:linear-gradient(135deg,#8a2be2,#ff2d87)}.s3{background:linear-gradient(135deg,#ff8a00,#ff4d4d)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:14px}
+input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}input:focus{outline:0;border-color:#ff2d87}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.chip{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:10px;text-align:left;font:inherit;cursor:pointer;transition:.2s}
+.chip:active{transform:scale(.96)}.chip.on{color:#fff;border-color:transparent;transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2)}.chip small{display:block;opacity:.8}
+.go{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(90deg,#ff2d87,#ff8a00,#8a2be2);background-size:200% 100%;animation:grad 4s linear infinite}
+.ticket{position:relative;color:#fff;border:0;background:linear-gradient(135deg,#8a2be2,#ff2d87 60%,#ff8a00);overflow:hidden}
+.ticket.near{background:linear-gradient(135deg,#ff4d4d,#ff8a00);animation:shake 1.2s ease-in-out infinite}
+.ticket.now{background:linear-gradient(135deg,#11c76f,#00c2d1)}
+.num{font-size:58px;font-weight:800;line-height:1;text-shadow:0 4px 14px rgba(0,0,0,.25);animation:pulse 2s ease-in-out infinite}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width 1s}
+.mini{border:0;border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.25);color:#fff;font:inherit;cursor:pointer}
+.chairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.ch{border-radius:16px;padding:12px 6px;text-align:center;color:#fff;font-size:13px;background:linear-gradient(135deg,#8a2be2,#ff4d4d)}.ch.free{background:linear-gradient(135deg,#11c76f,#00c2d1);animation:pulse 2.5s infinite}.ch b{display:block;font-size:15px}
+.rate{border-left:6px solid;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:var(--card)}
+.tok{font-size:20px;font-weight:800;color:#ff2d87}
+#toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9;padding:14px;border-radius:16px;color:#fff;font-weight:700;background:linear-gradient(90deg,#ff2d87,#ff8a00);box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateY(-150%);transition:transform .4s;text-align:center}#toast.show{transform:none}
+@keyframes grad{50%{background-position:100% 50%}}@keyframes glow{50%{text-shadow:0 0 22px rgba(255,255,255,.9)}}
+@keyframes swing{50%{transform:rotate(14deg) scale(1.08)}}@keyframes float{to{transform:translateY(-330px) rotate(40deg);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}}@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes shake{0%,100%{transform:none}10%,30%{transform:rotate(-1deg)}20%,40%{transform:rotate(1deg)}50%{transform:none}}
+</style></head><body>
+<div id="toast"></div>
+<div class="hero"><span class="fl" style="left:8%">✂️</span><span class="fl" style="left:28%;animation-delay:2s">💈</span><span class="fl" style="left:50%;animation-delay:4s">🪒</span><span class="fl" style="left:70%;animation-delay:1s">✨</span><span class="fl" style="left:88%;animation-delay:3s">💇‍♂️</span>
+<div class="logo">💈</div><h1 id="sn">Saloon</h1><p>Ghar baithe token lein, bari par yaad dilayenge</p>
+<svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 Q150 0 300 20 T600 20 T900 20 T1200 20 V40 H0Z" fill="#fff7fb"/></svg></div>
+<main id="a"></main>
+<script>
+let S=null,my=null,err='',first=true,F={n:'',sv:'',at:''},NT={},AC=null;
+try{my=localStorage.getItem('tok');NT=JSON.parse(localStorage.getItem('nt')||'{}')}catch(e){}
+const ICON={'Haircut':'💇‍♂️','Beard':'🧔','Facial':'🧖','Skin Polish':'✨','Hair Treatment':'💆'},COL=['#ff2d87','#8a2be2','#00a8b5','#ff8a00','#e63946'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const waiting=()=>S.q.filter(c=>c.st==='wait').sort((a,b)=>a.t-b.t);
+const dur=sv=>{const x=S.services.find(a=>a[0]===sv);return x?x[2]:20};
+function est(tok){let sl=S.chairs.map(c=>{if(!c.tok)return 0;const p=S.q.find(x=>x.t===c.tok);return Math.ceil(dur(p&&p.sv)/2)});
+ for(const c of waiting()){sl.sort((a,b)=>a-b);const s=sl[0];if(c.t===tok)return s;sl[0]=s+dur(c.sv)}return 0}
+async function load(){try{S=await(await fetch('/api/state')).json();draw();check()}catch(e){}}
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function beep(){try{if(!AC)return;[0,.25,.5].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=t?880:660;g.gain.value=.15;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.18)})}catch(e){}}
+function ping(title,body){const t=document.getElementById('toast');t.textContent=title+' — '+body;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),9000);
+ try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}beep();
+ try{if(window.Notification&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}}
+function askNotif(){try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission().then(draw)}catch(e){}}
+function mark(k){NT[k]=1;try{localStorage.setItem('nt',JSON.stringify(NT))}catch(e){}}
+function check(){const me=my&&S.q.find(c=>c.t===+my);if(!me)return;
+ if(me.st==='serve'){document.title='🎉 Aap ki bari!';if(!NT.s){mark('s');const ch=S.chairs.find(c=>c.tok===me.t);ping('Aap ki bari hai!','Chair '+(ch?ch.id:'')+' par tashreef layein')}return}
+ if(me.st!=='wait')return;const m=est(me.t);document.title='⏳ '+m+' min · Saloon';
+ for(const k of [5,15,30])if(m<=k&&!NT['m'+k]){[5,15,30].forEach(j=>{if(j>=k)mark('m'+j)});ping('Tayyar ho jayein','Sirf '+(k===5?'5 minute ya kam':'~'+k+' minute')+' reh gaye hain');break}}
+async function take(){if(!F.n.trim()){err='Apna naam likhein';return draw(1)}if(!F.sv){err='Service chunein';return draw(1)}
+ unlock();askNotif();
+ const r=await(await fetch('/api/take',{method:'POST',body:JSON.stringify({n:F.n,sv:F.sv,at:F.at})})).json();
+ if(r.t){my=String(r.t);NT={};try{localStorage.setItem('tok',my);localStorage.setItem('nt','{}')}catch(e){}err='';F={n:'',sv:'',at:''}}else err=r.error||'Dobara koshish karein';await load()}
+function newTok(){my=null;try{localStorage.removeItem('tok')}catch(e){}draw(1)}
+function draw(force){if(!S)return;if(!force&&document.activeElement&&document.activeElement.tagName==='INPUT')return;
+ document.getElementById('sn').textContent=S.salon;const P=first?' pop':'';
+ const w=waiting(),free=S.chairs.filter(c=>!c.tok).length,me=my&&S.q.find(c=>c.t===+my&&c.st!=='done');
+ let h='<div class="stats'+P+'"><div class="st s1"><b>'+free+'</b>chair khali</div><div class="st s2"><b>'+w.length+'</b>intezar mein</div><div class="st s3"><b>'+S.chairs.filter(c=>c.tok).length+'</b>kaam chal raha</div></div>';
+ if(me){const m=me.st==='wait'?est(me.t):0,n=w.findIndex(c=>c.t===me.t),ch=S.chairs.find(c=>c.tok===me.t),near=me.st==='wait'&&m<=10,pct=me.st==='serve'?100:Math.max(6,100-Math.min(m,60)/60*100);
+  h+='<div class="card ticket '+(me.st==='serve'?'now':near?'near':'')+P+'"><div class="row"><div class="sp">Aap ka token<div class="num">#'+me.t+'</div></div><div style="font-size:44px">'+(ICON[me.sv]||'💈')+'</div></div>'+
+  (me.st==='serve'?'<h3 style="margin:8px 0 0">🎉 Aap ki bari hai! Chair '+(ch?ch.id:'')+'</h3>':'<h3 style="margin:8px 0 0">'+(m<=0?'Bas aane wali hai!':'Takreeban '+m+' minute baqi')+'</h3><div>Aap se pehle '+n+' log'+(near?' · Jaldi aa jayein!':'')+'</div>')+
+  '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="row"><span class="sp" style="font-size:13px">'+esc(me.sv)+(me.at?' · Time '+esc(me.at):'')+'</span>'+
+  (window.Notification&&Notification.permission==='default'?'<button class="mini" onclick="unlock();askNotif()">🔔 Reminder on</button>':'')+'<button class="mini" onclick="newTok()">Naya token</button></div></div>'+
+  '<p class="mu">Ye page khula rakhein, ya ghar se aane se pehle dobara kholein. Waqt kam hone par phone vibrate aur awaaz se bata dega.</p>'}
+ else{h+='<h2>🎟️ Ghar se token lein</h2><div class="card'+P+'"><div class="row"><input placeholder="Aap ka naam" value="'+esc(F.n)+'" oninput="F.n=this.value"></div><div class="chips">'+
+  S.services.map((x,i)=>'<button class="chip'+(F.sv===x[0]?' on':'')+'" style="'+(F.sv===x[0]?'background:'+COL[i%5]:'')+'" onclick="F.sv=\''+x[0]+'\';draw(1)">'+(ICON[x[0]]||'✂️')+' '+x[0]+'<small>Rs '+x[1]+' · ~'+x[2]+' min</small></button>').join('')+'</div>'+
+  '<div class="row" style="margin-bottom:10px"><span class="mu">Appointment time (agar hai):</span><input type="time" value="'+esc(F.at)+'" oninput="F.at=this.value"></div><button class="go" onclick="take()">Token lein 🎟️</button>'+(err?'<div class="mu" style="color:#e63946">'+esc(err)+'</div>':'')+'</div>'}
+ h+='<h2>💺 Chairs</h2><div class="chairs">'+S.chairs.map(c=>{const p=c.tok&&S.q.find(x=>x.t===c.tok);return '<div class="ch'+(c.tok?'':' free')+P+'"><b>Chair '+c.id+'</b>'+(p?'#'+p.t+' '+esc(p.n):'Khali')+'</div>'}).join('')+'</div>';
+ h+='<h2>💰 Rate list</h2>'+S.services.map((x,i)=>'<div class="rate'+P+'" style="border-color:'+COL[i%5]+'"><div class="row"><span class="sp">'+(ICON[x[0]]||'✂️')+' '+x[0]+'<div class="mu">~'+x[2]+' minute</div></div><b>Rs '+x[1]+'</b></div></div>').join('');
+ h+='<h2>👥 Queue</h2>'+(w.length?w.map((c,i)=>'<div class="card row'+P+'"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+(c.sv?' · '+esc(c.sv):'')+'<div class="mu">'+(i?i+' pehle':'Agla')+' · ~'+est(c.t)+' min</div></div></div>').join(''):'<div class="card mu">Abhi koi intezar mein nahi 🎉</div>');
+ document.getElementById('a').innerHTML=h;first=false}
+load();setInterval(load,5000);
+</script></body></html>
