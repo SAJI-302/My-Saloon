@@ -1,32 +1,53 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="utf-8"><title>Staff</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#faf7f2;--card:#fff;--tx:#1f1b16;--mu:#7a7167;--ac:#b5472f;--ok:#2e7d4f;--bd:#e6dfd5}
-@media(prefers-color-scheme:dark){:root{--bg:#17140f;--card:#221e18;--tx:#f3ede4;--mu:#a69c8e;--ac:#e0765d;--ok:#5cbf86;--bd:#38322a}}
+:root{--bg:#fff7fb;--card:#fff;--tx:#2a1636;--mu:#8a7597;--bd:#f0e0f5;--ac:#ff2d87}
+@media(prefers-color-scheme:dark){:root{--bg:#150c1f;--card:#22132f;--tx:#f8ecff;--mu:#b7a2c6;--bd:#3a2450}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
-main{max-width:520px;margin:0 auto;padding:16px}h1{font-size:22px}h2{font-size:15px;color:var(--mu);margin:20px 0 8px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:14px}.tok{font-size:20px;font-weight:700;color:var(--ac)}
-input,select,button{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}input{flex:1;min-width:0}
-button{background:var(--ac);color:#fff;border:0}button.g{background:var(--bd);color:var(--tx)}#qr svg{width:180px;height:180px}
-</style></head><body><main id="a"></main>
+main{max-width:560px;margin:0 auto;padding:14px}h1{font-size:22px;margin:6px 0}h2{font-size:15px;color:var(--mu);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:14px}.tok{font-size:20px;font-weight:800;color:var(--ac)}
+input,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}input{flex:1;min-width:0}
+button{background:linear-gradient(90deg,#ff2d87,#ff8a00);color:#fff;border:0;cursor:pointer}button.g{background:var(--bd);color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:7px 10px}.chip.on{background:#8a2be2;color:#fff;border-color:#8a2be2}
+.big{font-size:26px;font-weight:800}#qr svg{width:180px;height:180px}#toast{position:fixed;left:10px;right:10px;top:10px;padding:12px;border-radius:14px;background:#11c76f;color:#fff;font-weight:700;text-align:center;display:none;z-index:9}
+</style></head><body><div id="toast"></div><main id="a"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-let pin='',S=null,Q=[],msg='';try{pin=sessionStorage.getItem('pin')||''}catch(e){}
+let pin='',S=null,Q=[],D=[],msg='',F={n:'',sv:[],at:'',ph:''},lw=null,AC=null,set=false,SV=[],ST={salon:'',offer:''},CN=[];
+try{pin=sessionStorage.getItem('pin')||''}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=t?880:660;g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}catch(e){}}
 async function call(o){try{const r=await fetch('/api/staff',{method:'POST',body:JSON.stringify({pin,...o})});const d=await r.json();
- if(r.status===401){pin='';msg='Ghalat PIN';S=null;return draw()}S=d;Q=d.full;msg='';draw()}catch(e){msg='Net nahi hai'}}
-function login(){pin=document.getElementById('p').value;try{sessionStorage.setItem('pin',pin)}catch(e){}call({op:'ping'})}
-function add(){const n=document.getElementById('n').value.trim();if(n)call({op:'add',n,sv:document.getElementById('s').value,at:document.getElementById('t').value})}
-const svOpts=()=>'<select id="s" style="flex:1;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"><option value="">Service</option>'+S.services.map(x=>'<option value="'+x[0]+'">'+x[0]+' - Rs '+x[1]+'</option>').join('')+'</select>';
-function draw(){const el=document.getElementById('a');
+ if(r.status===401){pin='';msg='Ghalat PIN';S=null;return draw()}
+ S=d;Q=d.full;D=d.done;msg='';const w=Q.filter(c=>c.st==='wait').length;
+ if(lw!==null&&w>lw){beep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}const t=document.getElementById('toast');t.textContent='🔔 Naya token aaya!';t.style.display='block';setTimeout(()=>t.style.display='none',5000)}
+ lw=w;draw()}catch(e){msg='Net nahi hai'}}
+function login(){pin=document.getElementById('p').value;try{sessionStorage.setItem('pin',pin)}catch(e){}beep();call({op:'ping'})}
+function tg(i){const n=S.services[i][0],j=F.sv.indexOf(n);j<0?F.sv.push(n):F.sv.splice(j,1);draw(1)}
+function add(){if(!F.n.trim()||!F.sv.length){msg='Naam aur service chunein';return draw(1)}const o={op:'add',...F};F={n:'',sv:[],at:'',ph:''};call(o)}
+function tot(){let p=0,m=0;S.services.forEach(x=>{if(F.sv.includes(x[0])){p+=x[1];m+=x[2]}});return F.sv.length?'Kul: Rs '+p+' · ~'+m+' min':''}
+function openSet(){set=!set;SV=JSON.parse(JSON.stringify(S.services));ST={salon:S.salon,offer:S.offer,jc:S.pay.jc,ep:S.pay.ep,title:S.pay.title,newpin:''};CN=S.chairs.map(c=>c.name||'');draw(1)}
+function saveSet(){const np=/^\d{4,8}$/.test(ST.newpin)?ST.newpin:'';set=false;call({op:'settings',...ST,names:CN,list:SV}).then(()=>{if(np){pin=np;try{sessionStorage.setItem('pin',np)}catch(e){}}})}
+function csv(){const t='Token,Naam,Service,Rs,Payment\n'+D.map(x=>[x.t,String(x.n).replace(/,/g,' '),String(x.sv).replace(/,/g,' '),x.total,x.m||'Cash'].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='aaj-ki-report.csv';a.click()}
+function est(t){const w=Q.filter(c=>c.st==='wait').sort((a,b)=>a.t-b.t);let sl=S.chairs.map(c=>{if(!c.tok)return 0;const p=Q.find(x=>x.t===c.tok);return Math.ceil(((p&&p.mins)||20)/2)});for(const c of w){sl.sort((a,b)=>a-b);const s=sl[0];if(c.t===t)return s;sl[0]=s+(c.mins||20)}return 0}
+function wa(t){const c=Q.find(x=>x.t===t);if(!c)return;let d=String(c.ph).replace(/\D/g,'');if(d[0]==='0')d='92'+d.slice(1);const w=Q.filter(x=>x.st==='wait').sort((a,b)=>a.t-b.t),i=w.findIndex(x=>x.t===t);const m='Salam '+c.n.split(' ')[0]+'! '+S.salon+': aap ka token #'+t+' hai. Aap se pehle '+i+' log hain, takreeban '+est(t)+' minute mein aa jayein. Shukriya.';window.open('https://wa.me/'+d+'?text='+encodeURIComponent(m),'_blank')}
+function draw(f){const el=document.getElementById('a');
  if(!S){el.innerHTML='<h1>Staff login</h1><div class="row"><input id="p" type="password" inputmode="numeric" placeholder="PIN"><button onclick="login()">Dakhil</button></div><div class="mu">'+esc(msg)+'</div>';return}
- if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
- const w=Q.filter(c=>c.st==='wait').sort((a,b)=>a.t-b.t),sv=Q.filter(c=>c.st==='serve'),fr=S.chairs.filter(c=>!c.tok);
- let h='<h1>✂️ Staff · '+esc(S.salon)+'</h1><h2>Naya customer</h2><div class="card"><div class="row"><input id="n" placeholder="Naam">'+svOpts()+'</div><div class="row" style="margin-top:8px"><input id="t" type="time"><button onclick="add()">Token do</button></div></div>';
- h+='<h2>Intezar mein ('+w.length+')</h2>'+(w.map(c=>'<div class="card row"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+'<div class="mu">'+esc(c.sv||'')+(c.at?' · '+esc(c.at):'')+'</div></div><select onchange="this.value&&call({op:\'assign\',t:'+c.t+',chair:this.value})"><option value="">Chair</option>'+fr.map(x=>'<option>'+x.id+'</option>').join('')+'</select><button class="g" onclick="call({op:\'remove\',t:'+c.t+'})">✕</button></div>').join('')||'<div class="card mu">Koi nahi</div>');
- h+='<h2>Chal rahe</h2>'+(sv.map(c=>{const ch=S.chairs.find(x=>x.tok===c.t);return '<div class="card row"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+'<div class="mu">Chair '+(ch?ch.id:'')+'</div></div><button onclick="call({op:\'done\',t:'+c.t+'})">Khatam</button></div>'}).join('')||'<div class="card mu">Koi nahi</div>');
- h+='<h2>Settings</h2><div class="card"><div class="row"><input id="sn" value="'+esc(S.salon)+'"><button class="g" onclick="call({op:\'rename\',name:document.getElementById(\'sn\').value})">Naam</button></div><div class="row" style="margin-top:8px"><span class="sp">Chairs: '+S.chairs.length+'</span><button class="g" onclick="call({op:\'chairs\',n:'+(S.chairs.length-1)+'})">−</button><button class="g" onclick="call({op:\'chairs\',n:'+(S.chairs.length+1)+'})">+</button></div></div>';
+ if(!f&&document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+ const w=Q.filter(c=>c.st==='wait').sort((a,b)=>a.t-b.t),sv=Q.filter(c=>c.st==='serve'),fr=S.chairs.filter(c=>!c.tok),cn=c=>c.name||('Chair '+c.id),sum=D.reduce((a,x)=>a+x.total,0);
+ let h='<h1>✂️ Staff · '+esc(S.salon)+'</h1><div class="mu">Ye page khula rakhein, to app soti nahi aur naye token par awaaz aati hai.</div>';
+ h+='<h2>Aaj</h2><div class="row"><div class="card sp"><div class="big">'+D.length+'</div>customer ho chuke</div><div class="card sp"><div class="big">Rs '+sum+'</div>aaj ki kamai</div><div class="card sp"><div class="big">'+w.length+'</div>intezar mein</div></div>';
+ h+='<h2>Naya customer</h2><div class="card"><input placeholder="Naam" value="'+esc(F.n)+'" oninput="F.n=this.value" style="width:100%"><div class="chips">'+S.services.map((x,i)=>'<button class="chip'+(F.sv.includes(x[0])?' on':'')+'" onclick="tg('+i+')">'+esc(x[0])+' · '+x[1]+'</button>').join('')+'</div><div class="mu">'+tot()+'</div><input placeholder="WhatsApp number (03xx...)" inputmode="tel" style="width:100%;margin-top:6px" value="'+esc(F.ph)+'" oninput="F.ph=this.value"><div class="row" style="margin-top:8px"><input type="time" value="'+esc(F.at)+'" oninput="F.at=this.value"><button onclick="add()">Token do</button></div><div class="mu" style="color:#e63946">'+esc(msg)+'</div></div>';
+ h+='<h2>Intezar mein ('+w.length+')</h2>'+(w.map(c=>'<div class="card row"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+'<div class="mu">'+esc(c.sv||'')+' · Rs '+c.total+(c.at?' · '+esc(c.at):'')+'</div></div><select onchange="this.value&&call({op:\'assign\',t:'+c.t+',chair:this.value})"><option value="">Chair</option>'+fr.map(x=>'<option value="'+x.id+'">'+esc(cn(x))+'</option>').join('')+'</select>'+(c.ph?'<button class="g" onclick="wa('+c.t+')">💬</button>':'')+'<button class="g" onclick="call({op:\'remove\',t:'+c.t+'})">✕</button></div>').join('')||'<div class="card mu">Koi nahi</div>');
+ h+='<h2>Chal rahe</h2>'+(sv.map(c=>{const ch=S.chairs.find(x=>x.tok===c.t);return '<div class="card row"><span class="tok">#'+c.t+'</span><div class="sp">'+esc(c.n)+'<div class="mu">'+esc(ch?cn(ch):'')+' · Rs '+c.total+'</div></div><button onclick="call({op:\'done\',m:\'Cash\',t:'+c.t+'})">Cash</button><button onclick="call({op:\'done\',m:\'JazzCash\',t:'+c.t+'})">Jazz</button><button onclick="call({op:\'done\',m:\'Easypaisa\',t:'+c.t+'})">Easy</button></div>'}).join('')||'<div class="card mu">Koi nahi</div>');
+ h+='<h2>Aaj ki report</h2><div class="card">'+(D.map(x=>'<div class="row"><span class="tok">#'+x.t+'</span><span class="sp">'+esc(x.n)+' · '+esc(x.sv)+'</span><b>Rs '+x.total+'</b><span class="mu">'+esc(x.m||'Cash')+'</span></div>').join('')||'<span class="mu">Abhi koi nahi</span>')+'<div class="mu" style="margin-top:6px">'+['Cash','JazzCash','Easypaisa'].map(m=>m+': Rs '+D.filter(x=>(x.m||'Cash')===m).reduce((a,x)=>a+x.total,0)).join(' · ')+'</div><div class="row" style="margin-top:8px"><button class="g" onclick="csv()">⬇️ Report download</button></div><div class="mu">Roz raat ko report download kar lein, kyunke free server restart par hisaab mit sakta hai.</div></div>';
+ h+='<h2>Settings</h2><div class="card"><button class="g" onclick="openSet()">'+(set?'Band karein':'⚙️ Rate, naam, offer badlein')+'</button></div>';
+ if(set){
+  h+='<div class="card"><div class="mu">Saloon ka naam</div><input style="width:100%" value="'+esc(ST.salon)+'" oninput="ST.salon=this.value"><div class="mu" style="margin-top:8px">Offer (khali chhorein to nahi dikhega)</div><input style="width:100%" value="'+esc(ST.offer)+'" oninput="ST.offer=this.value" placeholder="Is hafte beard par 20% off"></div>';
+  h+='<div class="card"><div class="mu">Payment (customer ko dikhega)</div><input style="width:100%;margin-top:6px" placeholder="JazzCash number" value="'+esc(ST.jc)+'" oninput="ST.jc=this.value"><input style="width:100%;margin-top:6px" placeholder="Easypaisa number" value="'+esc(ST.ep)+'" oninput="ST.ep=this.value"><input style="width:100%;margin-top:6px" placeholder="Account ka naam" value="'+esc(ST.title)+'" oninput="ST.title=this.value"><div class="mu" style="margin-top:10px">Naya staff PIN (4 se 8 hindsay, khali = wohi rahe)</div><input style="width:100%" inputmode="numeric" value="'+esc(ST.newpin)+'" oninput="ST.newpin=this.value"></div><div class="card"><div class="mu">Services: naam, rate (Rs), waqt (minute)</div>'+SV.map((x,i)=>'<div class="row" style="margin-top:6px"><input value="'+esc(x[0])+'" oninput="SV['+i+'][0]=this.value"><input type="number" style="max-width:80px" value="'+x[1]+'" oninput="SV['+i+'][1]=+this.value"><input type="number" style="max-width:64px" value="'+x[2]+'" oninput="SV['+i+'][2]=+this.value"><button class="g" onclick="SV.splice('+i+',1);draw(1)">✕</button></div>').join('')+'<button class="g" style="margin-top:8px" onclick="SV.push([\'Nayi service\',100,20]);draw(1)">+ Service</button></div>';
+  h+='<div class="card"><div class="row"><span class="sp">Chairs: '+S.chairs.length+'</span><button class="g" onclick="call({op:\'chairs\',n:'+(S.chairs.length-1)+'})">−</button><button class="g" onclick="call({op:\'chairs\',n:'+(S.chairs.length+1)+'})">+</button></div>'+S.chairs.map((c,i)=>'<div class="row" style="margin-top:6px"><span>Chair '+c.id+'</span><input placeholder="Barber ka naam" value="'+esc(CN[i]||'')+'" oninput="CN['+i+']=this.value"></div>').join('')+'</div><button style="width:100%" onclick="saveSet()">Save karein</button>';
+ }
  h+='<h2>Customer QR code</h2><div class="card"><div id="qr"></div><div class="mu">Isay print karke dukaan mein lagayein.</div></div>';
  el.innerHTML=h;try{const q=qrcode(0,'M');q.addData(location.origin+'/');q.make();document.getElementById('qr').innerHTML=q.createSvgTag(4)}catch(e){document.getElementById('qr').textContent=location.origin}}
 if(pin)call({op:'ping'});else draw();setInterval(()=>{if(pin)call({op:'ping'})},5000);
